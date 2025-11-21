@@ -11,14 +11,14 @@ export interface VaccineSchema {
 }
 
 export interface VaccineRecordSchema {
-  vaccineRecordId: number;
+  id: number;
   vaccine: VaccineSchema;
   dose: number;
   date: string;
 }
 
 export interface VaccineCardSchema {
-  vaccineCardId: number;
+  id: number;
   name: string;
   records: VaccineRecordSchema[];
 }

@@ -8,3 +8,27 @@ const apiClient = axios.create({
 
 export const fetcher = (url: string) =>
   apiClient.get(url).then((res) => res.data);
+
+export const createPerson = (data: { name: string; cpf: string }) =>
+  apiClient.post("/pessoas", data);
+
+export const deletePerson = (id: number) => apiClient.delete(`/pessoas/${id}`);
+
+export const createVaccine = (data: { name: string; manufacturer: string }) =>
+  apiClient.post("/vacinas", data);
+
+export const deleteVaccine = (id: number) => apiClient.delete(`/vacinas/${id}`);
+
+export const createVaccineCard = (data: { name: string }) =>
+  apiClient.post("/cartoes", data);
+
+export const deleteVaccineCard = (id: number) =>
+  apiClient.delete(`/cartoes/${id}`);
+
+export const createVaccineRecord = (data: {
+  personId: number;
+  vaccineId: number;
+  vaccineCardId: number;
+  dose: number;
+  applicationDate: string;
+}) => apiClient.post("/vacinacao", data);

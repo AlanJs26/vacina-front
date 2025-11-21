@@ -92,13 +92,13 @@ export default function VaccineCard({ person }: VaccineCardProps) {
           <Tabs defaultValue={cards?.[0]?.name} className="w-full mt-4">
             <TabsList>
               {cards.map((card) => (
-                <TabsTrigger key={card.vaccineCardId} value={card.name}>
+                <TabsTrigger key={card.id} value={card.name}>
                   {card.name}
                 </TabsTrigger>
               ))}
             </TabsList>
             {groupedCards.map((card) => (
-              <TabsContent key={card.vaccineCardId} value={card.name}>
+              <TabsContent key={card.id} value={card.name}>
                 <div className="flex justify-center w-full">
                   <Table containerClass="w-fit" className="w-fit">
                     <TableHeader>
