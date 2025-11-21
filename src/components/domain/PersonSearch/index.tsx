@@ -4,16 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import type { PersonSchema } from "@/lib/schema-types";
 import { fetcher } from "@/lib/api";
+import { Check, User, Users } from "lucide-react";
 
 interface PersonSearchProps {
   onPersonSelect: (person: PersonSchema | null) => void;
@@ -45,50 +38,60 @@ export default function PersonSearch({ onPersonSelect }: PersonSearchProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Buscar Pessoa</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Users /> Buscar Pessoa
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={handleSearch}>
           <FieldGroup>
-            <div className="flex gap-5">
+            <div className="grid grid-cols-2 gap-5">
               <Field>
                 <FieldLabel>Nome</FieldLabel>
-                <Input ref={nameSearchRef} />
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Input ref={nameSearchRef} className="pl-9" />
+                </div>
               </Field>
               <Field>
                 <FieldLabel>CPF</FieldLabel>
-                <Input ref={cpfSearchRef} />
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Input ref={cpfSearchRef} className="pl-9" />
+                </div>
               </Field>
             </div>
             <Field>
-              <Button type="submit">Buscar</Button>
+              <Button type="submit" className="w-full">
+                Buscar
+              </Button>
             </Field>
           </FieldGroup>
         </form>
         {personsError && <p>Não encontrado.</p>}
         {persons && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>CPF</TableHead>
-                <TableHead></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {persons.map((person) => (
-                <TableRow key={person.id}>
-                  <TableCell>{person.name}</TableCell>
-                  <TableCell>{person.cpf}</TableCell>
-                  <TableCell>
-                    <Button onClick={() => onPersonSelect(person)}>
-                      Selecionar
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <div className="space-y-2">
+            {persons.map((person) => (
+              <div
+                key={person.id}
+                className="flex items-center justify-between p-3 bg-slate-50 rounded-lg"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-slate-200 rounded-full">
+                    <User className="w-5 h-5 text-slate-500" />
+                  </div>
+                  <div>
+                    <p className="font-medium">{person.name}</p>
+                    <p className="text-sm text-slate-500">{person.cpf}</p>
+                  </div>
+                </div>
+                <Button onClick={() => onPersonSelect(person)}>
+                  <Check className="w-4 h-4 mr-2" />
+                  Selecionar
+                </Button>
+              </div>
+            ))}
+          </div>
         )}
       </CardContent>
     </Card>

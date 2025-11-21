@@ -6,8 +6,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -25,6 +23,7 @@ import type {
   VaccineSchema,
 } from "@/lib/schema-types";
 import { doseLabels } from "@/lib/utils";
+import { Contact, Syringe } from "lucide-react";
 
 interface VaccineCardProps {
   person: PersonSchema;
@@ -59,28 +58,19 @@ export default function VaccineCard({ person }: VaccineCardProps) {
     };
   });
 
+  console.log(groupedCards)
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Cartões de Vacina</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Contact /> Cartões de Vacinação de {person.name}
+        </CardTitle>
         <CardDescription>
-          Informações de vacinação para {person.name}.
+          Informações de vacinação para {person.name} (CPF: {person.cpf}).
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <FieldGroup>
-          <div className="flex gap-5">
-            <Field>
-              <FieldLabel>Nome</FieldLabel>
-              <Input disabled value={person.name} />
-            </Field>
-            <Field>
-              <FieldLabel>CPF</FieldLabel>
-              <Input disabled value={person.cpf} />
-            </Field>
-          </div>
-        </FieldGroup>
-
         {cards && groupedCards ? (
           <Tabs defaultValue={cards?.[0]?.name} className="w-full mt-4">
             <TabsList>
@@ -92,15 +82,22 @@ export default function VaccineCard({ person }: VaccineCardProps) {
             </TabsList>
             {groupedCards.map((card) => (
               <TabsContent key={card.id} value={card.name}>
-                <div className="flex justify-center w-full">
-                  <Table containerClass="w-fit" className="w-fit">
+                <div className="overflow-x-auto">
+                  <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead></TableHead>
-                        {Array.from(card.records).map(([vaccine, _]) => (
+                        <TableHead>Dose</TableHead>
+                        {Array.from(card.records).map(([vaccine]) => (
                           <TableHead key={vaccine.id}>
-                            {vaccine.name}
-                            <br />({vaccine.manufacturer})
+                            <div className="flex items-center justify-center gap-2">
+                              <Syringe className="w-4 h-4" />
+                              <div>
+                                <p>{vaccine.name}</p>
+                                <p className="font-normal text-xs">
+                                  ({vaccine.manufacturer})
+                                </p>
+                              </div>
+                            </div>
                           </TableHead>
                         ))}
                       </TableRow>
@@ -108,7 +105,7 @@ export default function VaccineCard({ person }: VaccineCardProps) {
                     <TableBody>
                       {doseLabels.map((dose, index) => (
                         <TableRow key={dose}>
-                          <TableCell>{dose}</TableCell>
+                          <TableCell className="font-medium">{dose}</TableCell>
                           {Array.from(card.records).map(
                             ([vaccine, records], i) => {
                               const record = records.find(
@@ -119,7 +116,9 @@ export default function VaccineCard({ person }: VaccineCardProps) {
 
                               return (
                                 <TableCell key={i}>
-                                  {record ? record.applicationDate : "-"}
+                                  {record
+                                    ? record.applicationDate
+                                    : "-"}
                                 </TableCell>
                               );
                             },

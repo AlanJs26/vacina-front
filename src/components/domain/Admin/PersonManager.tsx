@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import type { PersonSchema } from "@/lib/schema-types";
 import { fetcher, deletePerson, createPerson } from "@/lib/api";
+import { Plus, Trash, User, Users } from "lucide-react";
 
 export default function PersonManager() {
   const { data: people, error } = useSWR<PersonSchema[]>("/pessoas", fetcher);
@@ -39,62 +40,78 @@ export default function PersonManager() {
   };
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Adicionar Pessoa</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleCreate}>
-            <FieldGroup>
-              <Field>
-                <FieldLabel>Nome</FieldLabel>
-                <Input ref={nameRef} required />
-              </Field>
-              <Field>
-                <FieldLabel>CPF</FieldLabel>
-                <Input ref={cpfRef} required />
-              </Field>
-              <Field>
-                <Button type="submit">Adicionar</Button>
-              </Field>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Pessoas</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {error && <p>Erro ao carregar pessoas</p>}
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>CPF</TableHead>
-                <TableHead>Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {people?.map((person) => (
-                <TableRow key={person.id}>
-                  <TableCell>{person.name}</TableCell>
-                  <TableCell>{person.cpf}</TableCell>
-                  <TableCell>
-                    <Button
-                      variant="destructive"
-                      onClick={() => handleDelete(person.id)}
-                    >
-                      Deletar
-                    </Button>
-                  </TableCell>
+    <div className="grid md:grid-cols-3 gap-6">
+      <div className="md:col-span-1">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Plus /> Adicionar Pessoa
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleCreate}>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel>Nome</FieldLabel>
+                  <Input ref={nameRef} required />
+                </Field>
+                <Field>
+                  <FieldLabel>CPF</FieldLabel>
+                  <Input ref={cpfRef} required />
+                </Field>
+                <Field>
+                  <Button type="submit" className="w-full">
+                    Adicionar
+                  </Button>
+                </Field>
+              </FieldGroup>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+      <div className="md:col-span-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users /> Pessoas
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {error && <p>Erro ao carregar pessoas</p>}
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nome</TableHead>
+                  <TableHead>CPF</TableHead>
+                  <TableHead className="text-right">Ações</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+              </TableHeader>
+              <TableBody>
+                {people?.map((person) => (
+                  <TableRow key={person.id}>
+                    <TableCell className="flex items-center gap-3">
+                      <div className="p-2 bg-slate-200 rounded-full">
+                        <User className="w-5 h-5 text-slate-500" />
+                      </div>
+                      {person.name}
+                    </TableCell>
+                    <TableCell>{person.cpf}</TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        size="icon"
+                        variant="destructive"
+                        onClick={() => handleDelete(person.id)}
+                      >
+                        <Trash className="w-4 h-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

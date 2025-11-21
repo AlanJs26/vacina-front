@@ -12,6 +12,11 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
+      <div className=" pt-5">
+        <h1 className="text-4xl font-semibold tracking-tight">Consulta de Cartão de Vacinação</h1>
+        <p className="text-muted-foreground">Gerenciador de Cartões de Vacinação</p>
+      </div>
+
       <PersonSearch onPersonSelect={handlePersonSelect} />
       {selectedPerson && <VaccineCard person={selectedPerson} />}
     </div>
