@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -12,24 +12,32 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type {
+  FullVaccineRecordSchema,
   PersonSchema,
   VaccineCardSchema,
   VaccineSchema,
 } from "@/lib/schema-types";
 import { fetcher } from "@/lib/api";
 import { createVaccineRecord } from "@/lib/api";
+import { DataTable } from "./DataTable";
+import { columns } from "./VaccineRecordColumns";
+import { doseLabels } from "@/lib/utils";
 
 export default function VaccineRecordManager() {
   const { data: people } = useSWR<PersonSchema[]>("/pessoas", fetcher);
   const { data: vaccines } = useSWR<VaccineSchema[]>("/vacinas", fetcher);
   const { data: cards } = useSWR<VaccineCardSchema[]>("/cartoes", fetcher);
+  const { data: records, error: recordsError } = useSWR<
+    FullVaccineRecordSchema[]
+  >("/vacinacao", fetcher);
 
-  const [personId, setPersonId] = useState<string>();
-  const [vaccineId, setVaccineId] = useState<string>();
-  const [vaccineCardId, setVaccineCardId] = useState<string>();
+  const [personId, setPersonId] = useState<string>("");
+  const [vaccineId, setVaccineId] = useState<string>("");
+  const [vaccineCardId, setVaccineCardId] = useState<string>("");
   const [dose, setDose] = useState("1");
   const [applicationDate, setApplicationDate] = useState("");
   const [message, setMessage] = useState("");
+  const { mutate } = useSWRConfig();
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
@@ -40,104 +48,123 @@ export default function VaccineRecordManager() {
           vaccineId: Number(vaccineId),
           vaccineCardId: Number(vaccineCardId),
           dose: Number(dose),
-          applicationDate,
+          applicationDate: new Date(applicationDate).toISOString(),
         });
         setMessage("Registro de vacina criado com sucesso!");
         // Reset form
-        setPersonId(undefined);
-        setVaccineId(undefined);
-        setVaccineCardId(undefined);
+        setPersonId("");
+        setVaccineId("");
+        setVaccineCardId("");
         setDose("");
         setApplicationDate("");
+
+        mutate("/vacinacao");
       } catch (error: unknown) {
-        setMessage(`Erro ao criar registro de vacina: ${(error as Error).message}`);
+        setMessage(
+          `Erro ao criar registro de vacina: ${(error as Error).message}`,
+        );
       }
     }
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Registrar Vacina</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleCreate} className="space-y-4">
-          <FieldGroup>
-            <Field>
-              <FieldLabel>Pessoa</FieldLabel>
-              <Select onValueChange={setPersonId} value={personId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione uma pessoa" />
-                </SelectTrigger>
-                <SelectContent>
-                  {people?.map((person) => (
-                    <SelectItem key={person.id} value={String(person.id)}>
-                      {person.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel>Vacina</FieldLabel>
-              <Select onValueChange={setVaccineId} value={vaccineId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione uma vacina" />
-                </SelectTrigger>
-                <SelectContent>
-                  {vaccines?.map((vaccine) => (
-                    <SelectItem key={vaccine.id} value={String(vaccine.id)}>
-                      {vaccine.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel>Cartão de Vacina</FieldLabel>
-              <Select onValueChange={setVaccineCardId} value={vaccineCardId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione um cartão" />
-                </SelectTrigger>
-                <SelectContent>
-                  {cards?.map((card) => (
-                    <SelectItem
-                      key={card.id}
-                      value={String(card.id)}
-                    >
-                      {card.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel>Dose</FieldLabel>
-              <Input
-                type="number"
-                value={dose}
-                onChange={(e) => setDose(e.target.value)}
-                min={1}
-                max={5}
-                required
-              />
-            </Field>
-            <Field>
-              <FieldLabel>Data de Aplicação</FieldLabel>
-              <Input
-                type="date"
-                value={applicationDate}
-                onChange={(e) => setApplicationDate(e.target.value)}
-                required
-              />
-            </Field>
-            <Field>
-              <Button type="submit">Registrar</Button>
-            </Field>
-          </FieldGroup>
-        </form>
-        {message && <p className="mt-4">{message}</p>}
-      </CardContent>
-    </Card>
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Registrar Vacina</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleCreate} className="space-y-4">
+            <FieldGroup>
+              <Field>
+                <FieldLabel>Pessoa</FieldLabel>
+                <Select onValueChange={setPersonId} value={personId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione uma pessoa" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {people?.map((person) => (
+                      <SelectItem key={person.id} value={String(person.id)}>
+                        {person.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>Vacina</FieldLabel>
+                <Select onValueChange={setVaccineId} value={vaccineId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione uma vacina" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {vaccines?.map((vaccine) => (
+                      <SelectItem key={vaccine.id} value={String(vaccine.id)}>
+                        {vaccine.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>Cartão de Vacina</FieldLabel>
+                <Select onValueChange={setVaccineCardId} value={vaccineCardId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione um cartão" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cards?.map((card) => (
+                      <SelectItem key={card.id} value={String(card.id)}>
+                        {card.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>Dose</FieldLabel>
+
+                <Select onValueChange={setDose} value={dose}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione uma dose" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {doseLabels.map((dose, index) => (
+                      <SelectItem key={index} value={String(index + 1)}>
+                        {dose}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>Data de Aplicação</FieldLabel>
+                <Input
+                  type="date"
+                  value={applicationDate}
+                  onChange={(e) => {
+                    setApplicationDate(e.target.value);
+                  }}
+                  required
+                />
+              </Field>
+              <Field>
+                <Button type="submit">Registrar</Button>
+              </Field>
+            </FieldGroup>
+          </form>
+          {message && <p className="mt-4">{message}</p>}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Registros de Vacinação</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {recordsError && <p>Erro ao carregar registros.</p>}
+          {records && <DataTable columns={columns} data={records} />}
+        </CardContent>
+      </Card>
+    </div>
   );
 }

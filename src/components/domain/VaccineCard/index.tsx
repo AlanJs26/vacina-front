@@ -24,14 +24,7 @@ import type {
   VaccineRecordSchema,
   VaccineSchema,
 } from "@/lib/schema-types";
-
-const doseLabels = [
-  "1ª Dose",
-  "2ª Dose",
-  "3ª Dose",
-  "1º Reforço",
-  "2º Reforço",
-];
+import { doseLabels } from "@/lib/utils";
 
 interface VaccineCardProps {
   person: PersonSchema;
@@ -126,7 +119,7 @@ export default function VaccineCard({ person }: VaccineCardProps) {
 
                               return (
                                 <TableCell key={i}>
-                                  {record ? record.date : "-"}
+                                  {record ? record.applicationDate : "-"}
                                 </TableCell>
                               );
                             },

@@ -22,7 +22,6 @@ export default function VaccineCardManager() {
     "/cartoes",
     fetcher,
   );
-  console.log(cards)
   const { mutate } = useSWRConfig();
   const nameRef = useRef<HTMLInputElement>(null);
 

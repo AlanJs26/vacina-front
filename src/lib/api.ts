@@ -32,3 +32,7 @@ export const createVaccineRecord = (data: {
   dose: number;
   applicationDate: string;
 }) => apiClient.post("/vacinacao", data);
+
+export const deleteVaccineRecord = (id: number) =>
+  apiClient.delete(`/vacinacao/${id}`);
+

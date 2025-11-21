@@ -14,8 +14,14 @@ export interface VaccineRecordSchema {
   id: number;
   vaccine: VaccineSchema;
   dose: number;
-  date: string;
+  applicationDate: string;
 }
+
+export interface FullVaccineRecordSchema extends VaccineRecordSchema {
+  person: PersonSchema
+  vaccineCard: Exclude<VaccineCardSchema, "records">
+}
+
 
 export interface VaccineCardSchema {
   id: number;
